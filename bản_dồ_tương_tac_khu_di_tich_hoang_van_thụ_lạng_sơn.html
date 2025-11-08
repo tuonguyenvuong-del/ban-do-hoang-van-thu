@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bản đồ tương tác - Khu di tích Hoàng Văn Thụ (Lạng Sơn)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body, html { height:100%; margin:0; font-family: Arial, Helvetica, sans-serif }
+    #map { height:100vh; }
+    .info { padding:6px 8px; background: rgba(255,255,255,0.9); box-shadow:0 0 6px rgba(0,0,0,0.2); border-radius:6px }
+    .legend { line-height:1.6 }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // --- CẤU HÌNH BAN ĐẦU ---
+    const map = L.map('map', { zoomControl: true }).setView([21.88, 106.7], 11);
+
+    // OpenStreetMap base layer
+    const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // --- MARKERS CHÍNH ---
+    // 1) Khu tưởng niệm Hoàng Văn Thụ (xã Hoàng Văn Thụ, huyện Văn Lãng)
+    const khutuongniem = L.marker([21.94611, 106.63361]).addTo(map);
+    khutuongniem.bindPopup(`
+      <div style="min-width:200px">
+        <strong>Khu tưởng niệm Hoàng Văn Thụ</strong><br>
+        Xã Hoàng Văn Thụ, Huyện Văn Lãng, Tỉnh Lạng Sơn<br>
+        (Khu di tích quê hương; cách TP. Lạng Sơn ~26 km)
+        <hr style="margin:6px 0">
+        <a target="_blank" href="https://www.google.com/maps/search/?api=1&query=21.94611,106.63361">Mở trên Google Maps</a>
+      </div>
+    `);
+
+    // 2) Tượng đài & Di tích Nhà số 8 (Phố Kỳ Lừa / TP. Lạng Sơn)
+    const tuongdai = L.marker([21.84500, 106.75750]).addTo(map);
+    tuongdai.bindPopup(`
+      <div style="min-width:200px">
+        <strong>Tượng đài & Di tích Nhà số 8 (TP. Lạng Sơn)</strong><br>
+        Phố Kỳ Lừa / Phường Hoàng Văn Thụ, Thành phố Lạng Sơn<br>
+        (Tượng đài gần Bảo tàng tỉnh; Nhà số 8 là di tích lịch sử)
+        <hr style="margin:6px 0">
+        <a target="_blank" href="https://www.google.com/maps/search/?api=1&query=21.84500,106.75750">Mở trên Google Maps</a>
+      </div>
+    `);
+
+    // --- LAYER CHỨA CÁC ĐIỂM ---
+    const diTichGroup = L.layerGroup([khutuongniem, tuongdai]);
+
+    // --- CONTROLS ---
+    const baseMaps = { "OpenStreetMap": osm };
+    const overlayMaps = { "Các điểm di tích Hoàng Văn Thụ": diTichGroup };
+    L.control.layers(baseMaps, overlayMaps, { collapsed:false }).addTo(map);
+
+    // --- MINI INFO BOX ---
+    const info = L.control({ position: 'topright' });
+    info.onAdd = function () {
+      const div = L.DomUtil.create('div', 'info');
+      div.innerHTML = '<strong>Bản đồ: Khu di tích Hoàng Văn Thụ (Lạng Sơn)</strong><br>Nhấp vào các biểu tượng để xem thông tin và mở Google Maps.';
+      return div;
+    };
+    info.addTo(map);
+
+    // Fit map to markers
+    map.fitBounds(diTichGroup.getBounds().pad(0.5));
+
+    // --- HAI TIỆN ÍCH NHỎ ---
+    // Show lat/lng on click
+    map.on('click', function(e){
+      const c = e.latlng;
+      L.popup()
+        .setLatLng(c)
+        .setContent('Vị trí: ' + c.lat.toFixed(6) + ', ' + c.lng.toFixed(6))
+        .openOn(map);
+    });
+
+    // Geolocation control (yêu cầu trình duyệt cho phép)
+    function locateUser(){
+      map.locate({ setView: true, maxZoom: 14 });
+    }
+
+    // Simple button để tìm vị trí người dùng
+    const locateBtn = L.control({position:'topleft'});
+    locateBtn.onAdd = function(){
+      const btn = L.DomUtil.create('button', 'info');
+      btn.style.cursor = 'pointer'; btn.style.padding = '6px 8px'; btn.innerHTML = 'Tìm vị trí của tôi';
+      btn.onclick = locateUser;
+      return btn;
+    };
+    locateBtn.addTo(map);
+
+  </script>
+</body>
+</html>
